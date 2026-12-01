@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { constructible } from "@/test/mockUtils";
 import { render, waitFor } from "@testing-library/svelte";
 import ConstellationWrapper from "@/components/ConstellationWrapper.svelte";
 
@@ -20,7 +21,7 @@ vi.mock("@/lib/constellation/ConstellationRenderer", () => {
         setReducedMotion: vi.fn(),
     };
     return {
-        ConstellationRenderer: vi.fn().mockImplementation(() => mockRenderer),
+        ConstellationRenderer: constructible(() => mockRenderer),
     };
 });
 

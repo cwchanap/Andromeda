@@ -77,7 +77,9 @@ describe("ErrorLogger", () => {
         vi.stubEnv("PROD", true);
         resetSingleton();
         const logger = ErrorLogger.getInstance();
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
 
         try {
             logger.log(makeError("CRITICAL_ERR", "critical"));

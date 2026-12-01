@@ -173,7 +173,7 @@ describe("PerformanceMonitor", () => {
         });
 
         it("handles errors in metrics callbacks gracefully", () => {
-            const errorCallback = vi.fn().mockImplementation(() => {
+            const errorCallback = vi.fn().mockImplementation(function () {
                 throw new Error("Callback error");
             });
             monitor.onMetrics(errorCallback);
@@ -438,7 +438,7 @@ describe("PerformanceMonitor", () => {
 
     describe("onWarning callback – error handling", () => {
         it("handles errors thrown inside warning callbacks gracefully", () => {
-            const badWarningCb = vi.fn().mockImplementation(() => {
+            const badWarningCb = vi.fn().mockImplementation(function () {
                 throw new Error("Warning callback error");
             });
             monitor.onWarning(badWarningCb);

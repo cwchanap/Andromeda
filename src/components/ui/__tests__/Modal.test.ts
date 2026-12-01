@@ -136,7 +136,7 @@ describe("Modal", () => {
     it("moves focus into the dialog and restores it when the overlay is destroyed", async () => {
         const requestAnimationFrame = vi
             .spyOn(globalThis, "requestAnimationFrame")
-            .mockImplementation((callback) => {
+            .mockImplementation(function (callback) {
                 queueMicrotask(() => callback(0));
                 return 1;
             });

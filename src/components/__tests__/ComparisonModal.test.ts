@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { constructible } from "@/test/mockUtils";
 import { render, fireEvent } from "@testing-library/svelte";
 import ComparisonModal from "@/components/ComparisonModal.svelte";
 import { ComparisonSphereRenderer } from "@/lib/comparison/ComparisonSphereRenderer";
@@ -7,7 +8,7 @@ import type { CelestialBodyData } from "@/types/game";
 
 // Mock ComparisonSphereRenderer to avoid Three.js side-effects
 vi.mock("@/lib/comparison/ComparisonSphereRenderer", () => ({
-    ComparisonSphereRenderer: vi.fn().mockImplementation(() => ({
+    ComparisonSphereRenderer: constructible(() => ({
         initialize: vi.fn().mockResolvedValue(undefined),
         updateBodies: vi.fn(),
         startAnimation: vi.fn(),
@@ -322,7 +323,7 @@ describe("ComparisonModal – export", () => {
         // Spy on anchor click to prevent navigation
         const clickSpy = vi
             .spyOn(HTMLAnchorElement.prototype, "click")
-            .mockImplementation(() => {});
+            .mockImplementation(function () {});
 
         try {
             const exportBtn = container.querySelector(

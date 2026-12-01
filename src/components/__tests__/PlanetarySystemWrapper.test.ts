@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { constructible } from "@/test/mockUtils";
 import { fireEvent, render, waitFor } from "@testing-library/svelte";
 import PlanetarySystemWrapper from "@/components/PlanetarySystemWrapper.svelte";
 import { PlanetarySystemRenderer } from "@/lib/planetary-system";
@@ -80,7 +81,7 @@ vi.mock("@/lib/planetary-system", () => {
     let capturedEvents: any;
 
     const mockRenderer = {
-        initialize: vi.fn().mockImplementation(async () => {
+        initialize: constructible(async () => {
             await Promise.resolve(); // yield so synchronous tests still see loading state
             capturedEvents?.onSystemLoad?.("alpha-centauri");
         }),
@@ -106,18 +107,12 @@ vi.mock("@/lib/planetary-system", () => {
     };
 
     return {
-        PlanetarySystemRenderer: vi
-            .fn()
-            .mockImplementation(
-                (
-                    _container: HTMLElement,
-                    _config: unknown,
-                    events: unknown,
-                ) => {
-                    capturedEvents = events;
-                    return mockRenderer;
-                },
-            ),
+        PlanetarySystemRenderer: constructible(
+            (_container: HTMLElement, _config: unknown, events: unknown) => {
+                capturedEvents = events;
+                return mockRenderer;
+            },
+        ),
         planetarySystemRegistry: {
             getSystem: vi.fn((id: string) => ({
                 id,
@@ -325,31 +320,33 @@ describe("PlanetarySystemWrapper – event callbacks", () => {
 
         (
             PlanetarySystemRenderer as ReturnType<typeof vi.fn>
-        ).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
-                const evts = events as any;
-                return {
-                    initialize: vi.fn().mockImplementation(async () => {
-                        await Promise.resolve();
-                        evts.onSystemLoad?.("alpha-centauri");
-                        evts.onBodySelect?.(mockBody);
-                    }),
-                    dispose: vi.fn(),
-                    cleanup: vi.fn().mockResolvedValue(undefined),
-                    selectBody: vi.fn(),
-                    updateConfig: vi.fn(),
-                    getControls: vi.fn(() => ({
-                        zoomIn: vi.fn(),
-                        zoomOut: vi.fn(),
-                        resetView: vi.fn(),
-                    })),
-                    hasOrbitAnchors: vi.fn(() => true),
-                    isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
-                    setBarycenterOverlayVisible: vi.fn(),
-                    getSystemData: vi.fn(() => mockSystemData),
-                };
-            },
-        );
+        ).mockImplementationOnce(function (
+            _container: HTMLElement,
+            _config: unknown,
+            events: unknown,
+        ) {
+            const evts = events as any;
+            return {
+                initialize: constructible(async () => {
+                    await Promise.resolve();
+                    evts.onSystemLoad?.("alpha-centauri");
+                    evts.onBodySelect?.(mockBody);
+                }),
+                dispose: vi.fn(),
+                cleanup: vi.fn().mockResolvedValue(undefined),
+                selectBody: vi.fn(),
+                updateConfig: vi.fn(),
+                getControls: vi.fn(() => ({
+                    zoomIn: vi.fn(),
+                    zoomOut: vi.fn(),
+                    resetView: vi.fn(),
+                })),
+                hasOrbitAnchors: vi.fn(() => true),
+                isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
+                setBarycenterOverlayVisible: vi.fn(),
+                getSystemData: vi.fn(() => mockSystemData),
+            };
+        });
 
         render(PlanetarySystemWrapper, {
             props: { systemId: "alpha-centauri" },
@@ -361,30 +358,32 @@ describe("PlanetarySystemWrapper – event callbacks", () => {
     it("onError callback sets isLoading to false (loading overlay disappears)", async () => {
         (
             PlanetarySystemRenderer as ReturnType<typeof vi.fn>
-        ).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
-                const evts = events as any;
-                return {
-                    initialize: vi.fn().mockImplementation(async () => {
-                        await Promise.resolve();
-                        evts.onError?.(new Error("system load failed"));
-                    }),
-                    dispose: vi.fn(),
-                    cleanup: vi.fn().mockResolvedValue(undefined),
-                    selectBody: vi.fn(),
-                    updateConfig: vi.fn(),
-                    getControls: vi.fn(() => ({
-                        zoomIn: vi.fn(),
-                        zoomOut: vi.fn(),
-                        resetView: vi.fn(),
-                    })),
-                    hasOrbitAnchors: vi.fn(() => true),
-                    isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
-                    setBarycenterOverlayVisible: vi.fn(),
-                    getSystemData: vi.fn(() => mockSystemData),
-                };
-            },
-        );
+        ).mockImplementationOnce(function (
+            _container: HTMLElement,
+            _config: unknown,
+            events: unknown,
+        ) {
+            const evts = events as any;
+            return {
+                initialize: constructible(async () => {
+                    await Promise.resolve();
+                    evts.onError?.(new Error("system load failed"));
+                }),
+                dispose: vi.fn(),
+                cleanup: vi.fn().mockResolvedValue(undefined),
+                selectBody: vi.fn(),
+                updateConfig: vi.fn(),
+                getControls: vi.fn(() => ({
+                    zoomIn: vi.fn(),
+                    zoomOut: vi.fn(),
+                    resetView: vi.fn(),
+                })),
+                hasOrbitAnchors: vi.fn(() => true),
+                isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
+                setBarycenterOverlayVisible: vi.fn(),
+                getSystemData: vi.fn(() => mockSystemData),
+            };
+        });
 
         const { container } = render(PlanetarySystemWrapper, {
             props: { systemId: "alpha-centauri" },
@@ -401,30 +400,32 @@ describe("PlanetarySystemWrapper – event callbacks", () => {
     it("onError callback shows error message to the user", async () => {
         (
             PlanetarySystemRenderer as ReturnType<typeof vi.fn>
-        ).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
-                const evts = events as any;
-                return {
-                    initialize: vi.fn().mockImplementation(async () => {
-                        await Promise.resolve();
-                        evts.onError?.(new Error("system load failed"));
-                    }),
-                    dispose: vi.fn(),
-                    cleanup: vi.fn().mockResolvedValue(undefined),
-                    selectBody: vi.fn(),
-                    updateConfig: vi.fn(),
-                    getControls: vi.fn(() => ({
-                        zoomIn: vi.fn(),
-                        zoomOut: vi.fn(),
-                        resetView: vi.fn(),
-                    })),
-                    hasOrbitAnchors: vi.fn(() => true),
-                    isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
-                    setBarycenterOverlayVisible: vi.fn(),
-                    getSystemData: vi.fn(() => mockSystemData),
-                };
-            },
-        );
+        ).mockImplementationOnce(function (
+            _container: HTMLElement,
+            _config: unknown,
+            events: unknown,
+        ) {
+            const evts = events as any;
+            return {
+                initialize: constructible(async () => {
+                    await Promise.resolve();
+                    evts.onError?.(new Error("system load failed"));
+                }),
+                dispose: vi.fn(),
+                cleanup: vi.fn().mockResolvedValue(undefined),
+                selectBody: vi.fn(),
+                updateConfig: vi.fn(),
+                getControls: vi.fn(() => ({
+                    zoomIn: vi.fn(),
+                    zoomOut: vi.fn(),
+                    resetView: vi.fn(),
+                })),
+                hasOrbitAnchors: vi.fn(() => true),
+                isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
+                setBarycenterOverlayVisible: vi.fn(),
+                getSystemData: vi.fn(() => mockSystemData),
+            };
+        });
 
         const { container } = render(PlanetarySystemWrapper, {
             props: { systemId: "alpha-centauri" },
@@ -441,31 +442,33 @@ describe("PlanetarySystemWrapper – event callbacks", () => {
     it("onCameraChange callback triggers scene-ready UI (ui-info visible)", async () => {
         (
             PlanetarySystemRenderer as ReturnType<typeof vi.fn>
-        ).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
-                const evts = events as any;
-                return {
-                    initialize: vi.fn().mockImplementation(async () => {
-                        await Promise.resolve();
-                        evts.onSystemLoad?.("alpha-centauri");
-                        evts.onCameraChange?.(75);
-                    }),
-                    dispose: vi.fn(),
-                    cleanup: vi.fn().mockResolvedValue(undefined),
-                    selectBody: vi.fn(),
-                    updateConfig: vi.fn(),
-                    getControls: vi.fn(() => ({
-                        zoomIn: vi.fn(),
-                        zoomOut: vi.fn(),
-                        resetView: vi.fn(),
-                    })),
-                    hasOrbitAnchors: vi.fn(() => true),
-                    isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
-                    setBarycenterOverlayVisible: vi.fn(),
-                    getSystemData: vi.fn(() => mockSystemData),
-                };
-            },
-        );
+        ).mockImplementationOnce(function (
+            _container: HTMLElement,
+            _config: unknown,
+            events: unknown,
+        ) {
+            const evts = events as any;
+            return {
+                initialize: constructible(async () => {
+                    await Promise.resolve();
+                    evts.onSystemLoad?.("alpha-centauri");
+                    evts.onCameraChange?.(75);
+                }),
+                dispose: vi.fn(),
+                cleanup: vi.fn().mockResolvedValue(undefined),
+                selectBody: vi.fn(),
+                updateConfig: vi.fn(),
+                getControls: vi.fn(() => ({
+                    zoomIn: vi.fn(),
+                    zoomOut: vi.fn(),
+                    resetView: vi.fn(),
+                })),
+                hasOrbitAnchors: vi.fn(() => true),
+                isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
+                setBarycenterOverlayVisible: vi.fn(),
+                getSystemData: vi.fn(() => mockSystemData),
+            };
+        });
 
         const { container } = render(PlanetarySystemWrapper, {
             props: { systemId: "alpha-centauri" },
@@ -874,37 +877,39 @@ describe("PlanetarySystemWrapper – finder and pinning", () => {
 
         (
             PlanetarySystemRenderer as ReturnType<typeof vi.fn>
-        ).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
-                const evts = events as any;
-                return {
-                    initialize: vi.fn().mockImplementation(async () => {
-                        await Promise.resolve();
-                        evts.onSystemLoad?.("alpha-centauri");
-                    }),
-                    dispose: vi.fn(),
-                    cleanup: vi.fn().mockResolvedValue(undefined),
-                    selectBody: vi.fn(),
-                    updateConfig: vi.fn(),
-                    getControls: vi.fn(() => ({
-                        zoomIn: vi.fn(),
-                        zoomOut: vi.fn(),
-                        resetView: vi.fn(),
-                    })),
-                    hasOrbitAnchors: vi.fn(() => false),
-                    isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
-                    setBarycenterOverlayVisible: vi.fn(),
-                    getSystemData: vi.fn(() => multiBodySystemData),
-                    focusOnBody: vi.fn(),
-                    getBodyWorldPosition: vi.fn(() => ({ x: 0, y: 0, z: 0 })),
-                    worldToScreen: vi.fn(() => ({
-                        x: 100,
-                        y: 200,
-                        visible: true,
-                    })),
-                };
-            },
-        );
+        ).mockImplementationOnce(function (
+            _container: HTMLElement,
+            _config: unknown,
+            events: unknown,
+        ) {
+            const evts = events as any;
+            return {
+                initialize: constructible(async () => {
+                    await Promise.resolve();
+                    evts.onSystemLoad?.("alpha-centauri");
+                }),
+                dispose: vi.fn(),
+                cleanup: vi.fn().mockResolvedValue(undefined),
+                selectBody: vi.fn(),
+                updateConfig: vi.fn(),
+                getControls: vi.fn(() => ({
+                    zoomIn: vi.fn(),
+                    zoomOut: vi.fn(),
+                    resetView: vi.fn(),
+                })),
+                hasOrbitAnchors: vi.fn(() => false),
+                isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
+                setBarycenterOverlayVisible: vi.fn(),
+                getSystemData: vi.fn(() => multiBodySystemData),
+                focusOnBody: vi.fn(),
+                getBodyWorldPosition: vi.fn(() => ({ x: 0, y: 0, z: 0 })),
+                worldToScreen: vi.fn(() => ({
+                    x: 100,
+                    y: 200,
+                    visible: true,
+                })),
+            };
+        });
 
         const { container } = render(PlanetarySystemWrapper, {
             props: {
@@ -978,40 +983,42 @@ describe("PlanetarySystemWrapper – finder and pinning", () => {
 
         (
             PlanetarySystemRenderer as ReturnType<typeof vi.fn>
-        ).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
-                const evts = events as any;
-                return {
-                    initialize: vi.fn().mockImplementation(async () => {
-                        await initPromise;
-                        systemDataAvailable = true;
-                        evts.onSystemLoad?.("alpha-centauri");
-                    }),
-                    dispose: vi.fn(),
-                    cleanup: vi.fn().mockResolvedValue(undefined),
-                    selectBody: vi.fn(),
-                    updateConfig: vi.fn(),
-                    getControls: vi.fn(() => ({
-                        zoomIn: vi.fn(),
-                        zoomOut: vi.fn(),
-                        resetView: vi.fn(),
-                    })),
-                    hasOrbitAnchors: vi.fn(() => false),
-                    isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
-                    setBarycenterOverlayVisible: vi.fn(),
-                    getSystemData: vi.fn(() =>
-                        systemDataAvailable ? mockSystemData : null,
-                    ),
-                    focusOnBody: vi.fn(),
-                    getBodyWorldPosition: vi.fn(() => ({ x: 0, y: 0, z: 0 })),
-                    worldToScreen: vi.fn(() => ({
-                        x: 100,
-                        y: 200,
-                        visible: true,
-                    })),
-                };
-            },
-        );
+        ).mockImplementationOnce(function (
+            _container: HTMLElement,
+            _config: unknown,
+            events: unknown,
+        ) {
+            const evts = events as any;
+            return {
+                initialize: constructible(async () => {
+                    await initPromise;
+                    systemDataAvailable = true;
+                    evts.onSystemLoad?.("alpha-centauri");
+                }),
+                dispose: vi.fn(),
+                cleanup: vi.fn().mockResolvedValue(undefined),
+                selectBody: vi.fn(),
+                updateConfig: vi.fn(),
+                getControls: vi.fn(() => ({
+                    zoomIn: vi.fn(),
+                    zoomOut: vi.fn(),
+                    resetView: vi.fn(),
+                })),
+                hasOrbitAnchors: vi.fn(() => false),
+                isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
+                setBarycenterOverlayVisible: vi.fn(),
+                getSystemData: vi.fn(() =>
+                    systemDataAvailable ? mockSystemData : null,
+                ),
+                focusOnBody: vi.fn(),
+                getBodyWorldPosition: vi.fn(() => ({ x: 0, y: 0, z: 0 })),
+                worldToScreen: vi.fn(() => ({
+                    x: 100,
+                    y: 200,
+                    visible: true,
+                })),
+            };
+        });
 
         const { container } = render(PlanetarySystemWrapper, {
             props: {
@@ -1072,37 +1079,39 @@ describe("PlanetarySystemWrapper – finder and pinning", () => {
 
         (
             PlanetarySystemRenderer as ReturnType<typeof vi.fn>
-        ).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
-                const evts = events as any;
-                return {
-                    initialize: vi.fn().mockImplementation(async () => {
-                        await Promise.resolve();
-                        evts.onSystemLoad?.("alpha-centauri");
-                    }),
-                    dispose: vi.fn(),
-                    cleanup: vi.fn().mockResolvedValue(undefined),
-                    selectBody: vi.fn(),
-                    updateConfig: vi.fn(),
-                    getControls: vi.fn(() => ({
-                        zoomIn: vi.fn(),
-                        zoomOut: vi.fn(),
-                        resetView: vi.fn(),
-                    })),
-                    hasOrbitAnchors: vi.fn(() => false),
-                    isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
-                    setBarycenterOverlayVisible: vi.fn(),
-                    getSystemData: vi.fn(() => multiBodySystemData),
-                    focusOnBody: vi.fn(),
-                    getBodyWorldPosition: vi.fn(() => ({ x: 0, y: 0, z: 0 })),
-                    worldToScreen: vi.fn(() => ({
-                        x: 100,
-                        y: 200,
-                        visible: true,
-                    })),
-                };
-            },
-        );
+        ).mockImplementationOnce(function (
+            _container: HTMLElement,
+            _config: unknown,
+            events: unknown,
+        ) {
+            const evts = events as any;
+            return {
+                initialize: constructible(async () => {
+                    await Promise.resolve();
+                    evts.onSystemLoad?.("alpha-centauri");
+                }),
+                dispose: vi.fn(),
+                cleanup: vi.fn().mockResolvedValue(undefined),
+                selectBody: vi.fn(),
+                updateConfig: vi.fn(),
+                getControls: vi.fn(() => ({
+                    zoomIn: vi.fn(),
+                    zoomOut: vi.fn(),
+                    resetView: vi.fn(),
+                })),
+                hasOrbitAnchors: vi.fn(() => false),
+                isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
+                setBarycenterOverlayVisible: vi.fn(),
+                getSystemData: vi.fn(() => multiBodySystemData),
+                focusOnBody: vi.fn(),
+                getBodyWorldPosition: vi.fn(() => ({ x: 0, y: 0, z: 0 })),
+                worldToScreen: vi.fn(() => ({
+                    x: 100,
+                    y: 200,
+                    visible: true,
+                })),
+            };
+        });
 
         const { container } = render(PlanetarySystemWrapper, {
             props: {
@@ -1156,37 +1165,39 @@ describe("PlanetarySystemWrapper – finder and pinning", () => {
 
         (
             PlanetarySystemRenderer as ReturnType<typeof vi.fn>
-        ).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
-                const evts = events as any;
-                return {
-                    initialize: vi.fn().mockImplementation(async () => {
-                        await Promise.resolve();
-                        evts.onSystemLoad?.("alpha-centauri");
-                    }),
-                    dispose: vi.fn(),
-                    cleanup: vi.fn().mockResolvedValue(undefined),
-                    selectBody: vi.fn(),
-                    updateConfig: vi.fn(),
-                    getControls: vi.fn(() => ({
-                        zoomIn: vi.fn(),
-                        zoomOut: vi.fn(),
-                        resetView: vi.fn(),
-                    })),
-                    hasOrbitAnchors: vi.fn(() => false),
-                    isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
-                    setBarycenterOverlayVisible: vi.fn(),
-                    getSystemData: vi.fn(() => multiBodySystemData),
-                    focusOnBody: vi.fn(),
-                    getBodyWorldPosition: vi.fn(() => ({ x: 0, y: 0, z: 0 })),
-                    worldToScreen: vi.fn(() => ({
-                        x: 100,
-                        y: 200,
-                        visible: true,
-                    })),
-                };
-            },
-        );
+        ).mockImplementationOnce(function (
+            _container: HTMLElement,
+            _config: unknown,
+            events: unknown,
+        ) {
+            const evts = events as any;
+            return {
+                initialize: constructible(async () => {
+                    await Promise.resolve();
+                    evts.onSystemLoad?.("alpha-centauri");
+                }),
+                dispose: vi.fn(),
+                cleanup: vi.fn().mockResolvedValue(undefined),
+                selectBody: vi.fn(),
+                updateConfig: vi.fn(),
+                getControls: vi.fn(() => ({
+                    zoomIn: vi.fn(),
+                    zoomOut: vi.fn(),
+                    resetView: vi.fn(),
+                })),
+                hasOrbitAnchors: vi.fn(() => false),
+                isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
+                setBarycenterOverlayVisible: vi.fn(),
+                getSystemData: vi.fn(() => multiBodySystemData),
+                focusOnBody: vi.fn(),
+                getBodyWorldPosition: vi.fn(() => ({ x: 0, y: 0, z: 0 })),
+                worldToScreen: vi.fn(() => ({
+                    x: 100,
+                    y: 200,
+                    visible: true,
+                })),
+            };
+        });
 
         const { container } = render(PlanetarySystemWrapper, {
             props: {
@@ -1283,34 +1294,36 @@ describe("PlanetarySystemWrapper – retry after failed initialization", () => {
 
         (
             PlanetarySystemRenderer as ReturnType<typeof vi.fn>
-        ).mockImplementation(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
-                capturedEvents = events;
-                initCallCount++;
-                return {
-                    initialize: vi.fn().mockImplementation(async () => {
-                        if (initCallCount === 1) {
-                            throw new Error("WebGL context lost");
-                        }
-                        await Promise.resolve();
-                        capturedEvents?.onSystemLoad?.("alpha-centauri");
-                    }),
-                    dispose: vi.fn(),
-                    cleanup: vi.fn().mockResolvedValue(undefined),
-                    selectBody: vi.fn(),
-                    updateConfig: vi.fn(),
-                    getControls: vi.fn(() => ({
-                        zoomIn: vi.fn(),
-                        zoomOut: vi.fn(),
-                        resetView: vi.fn(),
-                    })),
-                    hasOrbitAnchors: vi.fn(() => false),
-                    isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
-                    setBarycenterOverlayVisible: vi.fn(),
-                    getSystemData: vi.fn(() => mockSystemData),
-                };
-            },
-        );
+        ).mockImplementation(function (
+            _container: HTMLElement,
+            _config: unknown,
+            events: unknown,
+        ) {
+            capturedEvents = events;
+            initCallCount++;
+            return {
+                initialize: constructible(async () => {
+                    if (initCallCount === 1) {
+                        throw new Error("WebGL context lost");
+                    }
+                    await Promise.resolve();
+                    capturedEvents?.onSystemLoad?.("alpha-centauri");
+                }),
+                dispose: vi.fn(),
+                cleanup: vi.fn().mockResolvedValue(undefined),
+                selectBody: vi.fn(),
+                updateConfig: vi.fn(),
+                getControls: vi.fn(() => ({
+                    zoomIn: vi.fn(),
+                    zoomOut: vi.fn(),
+                    resetView: vi.fn(),
+                })),
+                hasOrbitAnchors: vi.fn(() => false),
+                isBarycenterOverlayVisibleByDefault: vi.fn(() => false),
+                setBarycenterOverlayVisible: vi.fn(),
+                getSystemData: vi.fn(() => mockSystemData),
+            };
+        });
 
         const { container } = render(PlanetarySystemWrapper, {
             props: { systemId: "alpha-centauri" },

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { describe, it, expect, vi, beforeAll, afterAll } from "vitest";
+import { constructible } from "@/test/mockUtils";
 import * as THREE from "three";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { CelestialBodyManager } from "../CelestialBodyManager";
@@ -17,7 +18,7 @@ beforeAll(() => {
     } catch (e) {
         origBoxGeometry = undefined;
     }
-    (THREE as any).BoxGeometry = vi.fn().mockImplementation(() => ({
+    (THREE as any).BoxGeometry = constructible(() => ({
         dispose: vi.fn(),
         getAttribute: vi.fn(() => ({ array: new Float32Array(0) })),
     }));
@@ -26,7 +27,9 @@ beforeAll(() => {
     origStdMatImpl = (
         THREE as any
     ).MeshStandardMaterial.getMockImplementation();
-    (THREE as any).MeshStandardMaterial.mockImplementation((cfg?: any) => {
+    (THREE as any).MeshStandardMaterial.mockImplementation(function (
+        cfg?: any,
+    ) {
         const mat = origStdMatImpl?.(cfg) ?? { dispose: vi.fn(), userData: {} };
         if (!mat.clone) {
             mat.clone = vi.fn(() => ({
@@ -48,7 +51,10 @@ beforeAll(() => {
 
     // Particle rings call rock.scale.set() and rock.rotation.set() — extend Mesh mock
     origMeshImpl = (THREE as any).Mesh.getMockImplementation();
-    (THREE as any).Mesh.mockImplementation((geometry?: any, material?: any) => {
+    (THREE as any).Mesh.mockImplementation(function (
+        geometry?: any,
+        material?: any,
+    ) {
         const mesh = origMeshImpl?.(geometry, material) ?? {
             scale: { set: vi.fn() },
             rotation: { set: vi.fn() },
@@ -602,7 +608,9 @@ describe("CelestialBodyManager", () => {
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
         const manager = new CelestialBodyManager(scene, camera);
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
 
         // Create a moon with a parentId that was never added
         const moonData = makeBodyData({
@@ -655,7 +663,9 @@ describe("CelestialBodyManager", () => {
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
         const manager = new CelestialBodyManager(scene, camera);
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
 
         await manager.createCelestialBody(
             makeBodyData({
@@ -1180,7 +1190,9 @@ describe("CelestialBodyManager", () => {
     });
 
     it("warns and keeps authored position when orbital element center is missing", async () => {
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
         const manager = new CelestialBodyManager(scene, camera);
@@ -1343,7 +1355,9 @@ describe("CelestialBodyManager", () => {
     });
 
     it("positions orbit line at origin when orbital element center is missing, update loop fixes it later", async () => {
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
         const manager = new CelestialBodyManager(scene, camera);

@@ -228,7 +228,7 @@ describe("GalaxyRenderer", () => {
         // Mock requestAnimationFrame before initializing
         const mockRaf = vi
             .spyOn(global, "requestAnimationFrame")
-            .mockImplementation((callback) => {
+            .mockImplementation(function (callback) {
                 // Execute callback once to simulate frame
                 setTimeout(() => callback(performance.now()), 0);
                 return 1;

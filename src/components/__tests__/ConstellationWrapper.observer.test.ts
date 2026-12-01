@@ -243,18 +243,16 @@ vi.mock("@/lib/constellation/ConstellationRenderer", () => {
     // still override individual constructor calls (for example to simulate a
     // WebGL-creation failure), while lifecycle coverage can detect a stale
     // instance surviving an alternate-observer remount.
-    constellationRendererCtorMock.mockImplementation(
-        (
-            _container: unknown,
-            callbacks?: {
-                onConstellationClick?: (id: string) => void;
-            },
-        ) => {
-            rendererCallbacks.onConstellationClick =
-                callbacks?.onConstellationClick ?? null;
-            return createMockRenderer();
+    constellationRendererCtorMock.mockImplementation(function (
+        _container: unknown,
+        callbacks?: {
+            onConstellationClick?: (id: string) => void;
         },
-    );
+    ) {
+        rendererCallbacks.onConstellationClick =
+            callbacks?.onConstellationClick ?? null;
+        return createMockRenderer();
+    });
     return {
         ConstellationRenderer: constellationRendererCtorMock,
     };
@@ -414,7 +412,9 @@ describe("ConstellationWrapper observer mode", () => {
             observerId: "ghost-system",
         }));
         window.history.replaceState({}, "", "/?observer=ghost-system");
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
 
         try {
             render(ConstellationWrapper);
@@ -678,21 +678,19 @@ describe("ConstellationWrapper observer WebGL gating", () => {
             HTMLCanvasElement.prototype,
             "getContext",
         );
-        getContextSpy.mockImplementation(
-            (contextId: string, ...args: unknown[]) => {
-                if (
-                    contextId === "webgl" ||
-                    contextId === "experimental-webgl"
-                ) {
-                    return null;
-                }
-                return originalGetContext.call(
-                    HTMLCanvasElement.prototype,
-                    contextId,
-                    ...args,
-                );
-            },
-        );
+        getContextSpy.mockImplementation(function (
+            contextId: string,
+            ...args: unknown[]
+        ) {
+            if (contextId === "webgl" || contextId === "experimental-webgl") {
+                return null;
+            }
+            return originalGetContext.call(
+                HTMLCanvasElement.prototype,
+                contextId,
+                ...args,
+            );
+        });
         window.history.replaceState({}, "", "/?observer=alpha-centauri");
 
         try {
@@ -812,7 +810,7 @@ describe("ConstellationWrapper observer WebGL gating", () => {
             },
         });
         // createRenderer() throws: a genuine WebGL/renderer-creation failure.
-        constellationRendererCtorMock.mockImplementationOnce(() => {
+        constellationRendererCtorMock.mockImplementationOnce(function () {
             throw new Error("WebGL context creation failed");
         });
         window.history.replaceState({}, "", "/?observer=alpha-centauri");

@@ -53,8 +53,10 @@ export default defineConfig({
             },
         },
         // Mock Three.js for testing
-        deps: {
-            inline: ["three"],
+        server: {
+            deps: {
+                inline: ["three"],
+            },
         },
     },
     resolve: {
