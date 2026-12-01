@@ -478,8 +478,12 @@ export class AssetLoader {
         // Estimate texture memory
         this.preloadedAssets.textures.forEach((texture) => {
             if (texture.image) {
-                const width = texture.image.width || 512;
-                const height = texture.image.height || 512;
+                const image = texture.image as {
+                    width?: number;
+                    height?: number;
+                };
+                const width = image.width || 512;
+                const height = image.height || 512;
                 memoryUsage += width * height * 4; // RGBA bytes
             }
         });
