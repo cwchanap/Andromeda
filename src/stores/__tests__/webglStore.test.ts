@@ -28,7 +28,7 @@ describe("webglStore", () => {
         vi.spyOn(
             WebGLErrorHandler.prototype,
             "checkWebGLSupport",
-        ).mockImplementation(() => {
+        ).mockImplementation(function () {
             throw new Error("webgl failed");
         });
 
@@ -68,7 +68,7 @@ describe("webglStore", () => {
         vi.spyOn(
             WebGLErrorHandler.prototype,
             "checkWebGLSupport",
-        ).mockImplementation(() => {
+        ).mockImplementation(function () {
             throw "boom";
         });
 

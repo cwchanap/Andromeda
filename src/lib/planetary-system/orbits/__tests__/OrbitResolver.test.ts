@@ -60,9 +60,13 @@ const makeBody = (
 
 describe("OrbitResolver", () => {
     beforeEach(() => {
-        vi.mocked(THREE.Vector3).mockImplementation((x = 0, y = 0, z = 0) =>
-            makeVector(x, y, z),
-        );
+        vi.mocked(THREE.Vector3).mockImplementation(function (
+            x = 0,
+            y = 0,
+            z = 0,
+        ) {
+            return makeVector(x, y, z);
+        });
     });
 
     afterEach(() => {
@@ -70,7 +74,9 @@ describe("OrbitResolver", () => {
     });
 
     it("registers orbital bodies without resolving missing centers", () => {
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
         const resolver = new OrbitResolver();
         const group = makeObject();
         const body = makeBody({
@@ -275,7 +281,9 @@ describe("OrbitResolver", () => {
     });
 
     it("warns and keeps fallback position for missing centers", () => {
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
         const resolver = new OrbitResolver();
         const group = makeObject();
         const body = makeBody({
@@ -298,7 +306,9 @@ describe("OrbitResolver", () => {
     });
 
     it("dedupes missing-center warnings across multiple updates", () => {
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
         const resolver = new OrbitResolver();
         const group = makeObject();
         const body = makeBody({
@@ -320,7 +330,9 @@ describe("OrbitResolver", () => {
     });
 
     it("warns once and keeps fallback position for orbit cycles", () => {
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
         const resolver = new OrbitResolver();
         const group = makeObject();
         resolver.registerBody(
@@ -367,7 +379,9 @@ describe("OrbitResolver", () => {
     });
 
     it("samples orbit-line points without requiring a registered center", () => {
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
         const resolver = new OrbitResolver();
         const group = makeObject();
         resolver.registerBody(

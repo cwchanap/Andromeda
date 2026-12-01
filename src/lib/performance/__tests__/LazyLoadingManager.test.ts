@@ -89,7 +89,7 @@ describe("LazyLoadingManager", () => {
             let timeoutCb: (() => void) | undefined;
             const setTimeoutSpy = vi
                 .spyOn(globalThis, "setTimeout")
-                .mockImplementationOnce((fn: TimerHandler) => {
+                .mockImplementationOnce(function (fn: TimerHandler) {
                     timeoutCb = fn as () => void;
                     return 9999 as unknown as ReturnType<typeof setTimeout>;
                 });
@@ -211,7 +211,7 @@ describe("LazyLoadingManager", () => {
         });
 
         it("handles errors in progress callbacks gracefully", async () => {
-            const errorCallback = vi.fn().mockImplementation(() => {
+            const errorCallback = vi.fn().mockImplementation(function () {
                 throw new Error("Callback error");
             });
             manager.onProgress(errorCallback);
@@ -489,7 +489,7 @@ describe("BundleSplitter", () => {
                 .mockRejectedValue(new Error("background fail"));
             const consoleSpy = vi
                 .spyOn(console, "warn")
-                .mockImplementation(() => {});
+                .mockImplementation(function () {});
 
             try {
                 // loadChunksByPriority returns immediately (background not awaited)

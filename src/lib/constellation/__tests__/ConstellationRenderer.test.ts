@@ -361,7 +361,7 @@ describe("ConstellationRenderer", () => {
         const bgMaterialDispose = vi.spyOn(background.material, "dispose");
         const errorSpy = vi
             .spyOn(console, "error")
-            .mockImplementation(() => {});
+            .mockImplementation(function () {});
 
         renderer.dispose();
 
@@ -406,7 +406,7 @@ describe("ConstellationRenderer", () => {
         const bgMaterialDispose = vi.spyOn(background.material, "dispose");
         const errorSpy = vi
             .spyOn(console, "error")
-            .mockImplementation(() => {});
+            .mockImplementation(function () {});
 
         renderer.dispose();
 
@@ -3090,7 +3090,7 @@ describe("ConstellationRenderer", () => {
             const renderer = new ConstellationRenderer(container);
             const warnSpy = vi
                 .spyOn(console, "warn")
-                .mockImplementation(() => {});
+                .mockImplementation(function () {});
             try {
                 const primaryCatalog: PreparedConstellationCatalog = {
                     stars: [makeStar({ id: "p1", magnitude: 1.0 })],
@@ -3140,7 +3140,7 @@ describe("ConstellationRenderer", () => {
             const renderer = new ConstellationRenderer(container);
             const warnSpy = vi
                 .spyOn(console, "warn")
-                .mockImplementation(() => {});
+                .mockImplementation(function () {});
             try {
                 // The reference role is comparison-only: any marker record —
                 // including a valid synthetic-Sol marker — is unexpected and

@@ -312,7 +312,7 @@ describe("SettingsModal", () => {
         it("should restore focus after the shell closes", async () => {
             const requestAnimationFrame = vi
                 .spyOn(globalThis, "requestAnimationFrame")
-                .mockImplementation((callback) => {
+                .mockImplementation(function (callback) {
                     queueMicrotask(() => callback(0));
                     return 1;
                 });

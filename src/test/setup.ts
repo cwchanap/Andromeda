@@ -6,9 +6,22 @@ import { cleanup } from "@testing-library/svelte";
 import { afterEach, beforeAll } from "vitest";
 import { gameActions } from "@/stores/gameStore";
 
+// vitest 5 constructs mock implementations when they are used with `new`,
+// which throws for arrow functions. Wrap implementations in a regular function
+// so constructor mocks keep working regardless of implementation style.
+const constructible = vi.hoisted(() => {
+    return (impl: (...args: any[]) => any) =>
+        vi.fn().mockImplementation(function (
+            this: unknown,
+            ...args: unknown[]
+        ) {
+            return impl.apply(this, args);
+        });
+});
+
 // Mock Three.js
 vi.mock("three", () => ({
-    Vector3: vi.fn().mockImplementation((x = 0, y = 0, z = 0) => ({
+    Vector3: constructible((x = 0, y = 0, z = 0) => ({
         x,
         y,
         z,
@@ -22,34 +35,34 @@ vi.mock("three", () => ({
         randFloat: vi.fn((low, high) => low + Math.random() * (high - low)),
         randFloatSpread: vi.fn((range) => range * (0.5 - Math.random())),
     },
-    Scene: vi.fn().mockImplementation(() => ({
+    Scene: constructible(() => ({
         add: vi.fn(),
         remove: vi.fn(),
         children: [],
         getObjectByName: vi.fn(() => null),
     })),
-    PerspectiveCamera: vi.fn().mockImplementation(() => ({
+    PerspectiveCamera: constructible(() => ({
         position: { set: vi.fn(), copy: vi.fn() },
         lookAt: vi.fn(),
         updateProjectionMatrix: vi.fn(),
     })),
-    WebGLRenderer: vi.fn().mockImplementation(() => ({
+    WebGLRenderer: constructible(() => ({
         setSize: vi.fn(),
         render: vi.fn(),
         dispose: vi.fn(),
         domElement: document.createElement("canvas"),
         shadowMap: { enabled: false },
     })),
-    SphereGeometry: vi.fn().mockImplementation(() => ({
+    SphereGeometry: constructible(() => ({
         dispose: vi.fn(),
     })),
-    MeshStandardMaterial: vi.fn().mockImplementation(() => ({
+    MeshStandardMaterial: constructible(() => ({
         dispose: vi.fn(),
     })),
-    MeshBasicMaterial: vi.fn().mockImplementation(() => ({
+    MeshBasicMaterial: constructible(() => ({
         dispose: vi.fn(),
     })),
-    Mesh: vi.fn().mockImplementation(() => ({
+    Mesh: constructible(() => ({
         position: { copy: vi.fn(), set: vi.fn() },
         scale: { setScalar: vi.fn() },
         rotation: { y: 0 },
@@ -58,20 +71,20 @@ vi.mock("three", () => ({
         castShadow: false,
         receiveShadow: false,
     })),
-    Group: vi.fn().mockImplementation(() => ({
+    Group: constructible(() => ({
         add: vi.fn(),
         remove: vi.fn(),
         position: { copy: vi.fn() },
         children: [],
     })),
-    DirectionalLight: vi.fn().mockImplementation(() => ({
+    DirectionalLight: constructible(() => ({
         position: { set: vi.fn() },
         castShadow: false,
     })),
-    AmbientLight: vi.fn().mockImplementation(() => ({
+    AmbientLight: constructible(() => ({
         intensity: 1,
     })),
-    Raycaster: vi.fn().mockImplementation(() => ({
+    Raycaster: constructible(() => ({
         setFromCamera: vi.fn(),
         intersectObjects: vi.fn(() => []),
     })),
@@ -110,9 +123,7 @@ const MaterialBase = class {
     metalness = 0.1;
 };
 (THREE as any).Material = MaterialBase;
-(THREE as any).Vector2 = vi
-    .fn()
-    .mockImplementation((x = 0, y = 0) => ({ x, y }));
+(THREE as any).Vector2 = constructible((x = 0, y = 0) => ({ x, y }));
 
 // Vector3 enhancements used by camera and animations
 const enhanceVector3 = (v: any) => {
@@ -197,12 +208,12 @@ const enhanceVector3 = (v: any) => {
 };
 // Patch existing mocked Vector3 factory to include methods when constructed in tests
 const OrigVector3 = (THREE as any).Vector3;
-(THREE as any).Vector3 = vi
-    .fn()
-    .mockImplementation((x = 0, y = 0, z = 0) => enhanceVector3({ x, y, z }));
+(THREE as any).Vector3 = constructible((x = 0, y = 0, z = 0) =>
+    enhanceVector3({ x, y, z }),
+);
 
 // Color
-(THREE as any).Color = vi.fn().mockImplementation((color?: any) => {
+(THREE as any).Color = constructible((color?: any) => {
     const colorObj = {
         r: 0,
         g: 0,
@@ -227,16 +238,16 @@ const OrigVector3 = (THREE as any).Vector3;
 });
 
 // Fog
-(THREE as any).Fog = vi
-    .fn()
-    .mockImplementation((color?: any, near?: number, far?: number) => ({
+(THREE as any).Fog = constructible(
+    (color?: any, near?: number, far?: number) => ({
         color: color || new (THREE as any).Color(),
         near: near || 50,
         far: far || 500,
-    }));
+    }),
+);
 
 // ShaderMaterial
-(THREE as any).ShaderMaterial = vi.fn().mockImplementation((_cfg?: any) => {
+(THREE as any).ShaderMaterial = constructible((_cfg?: any) => {
     const material = {
         uniforms: _cfg?.uniforms || {},
         vertexShader: _cfg?.vertexShader || "",
@@ -257,7 +268,7 @@ const OrigVector3 = (THREE as any).Vector3;
 });
 
 // Clock
-(THREE as any).Clock = vi.fn().mockImplementation(() => ({
+(THREE as any).Clock = constructible(() => ({
     getDelta: vi.fn(() => 0.016), // Mock 60fps delta time
     start: vi.fn(),
     stop: vi.fn(),
@@ -265,16 +276,14 @@ const OrigVector3 = (THREE as any).Vector3;
 }));
 
 // LoadingManager
-(THREE as any).LoadingManager = vi
-    .fn()
-    .mockImplementation(
-        (onLoad?: () => void, _onProgress?: any, _onError?: any) => ({
-            onLoad,
-        }),
-    );
+(THREE as any).LoadingManager = constructible(
+    (onLoad?: () => void, _onProgress?: any, _onError?: any) => ({
+        onLoad,
+    }),
+);
 
 // Texture class and TextureLoader with controllable outcomes
-(THREE as any).Texture = vi.fn().mockImplementation(() => ({
+(THREE as any).Texture = constructible(() => ({
     wrapS: undefined,
     wrapT: undefined,
     minFilter: undefined,
@@ -290,7 +299,7 @@ const OrigVector3 = (THREE as any).Vector3;
 declare global {
     var __threeTextureLoadOutcome: Record<string, "ok" | "error"> | undefined;
 }
-(THREE as any).TextureLoader = vi.fn().mockImplementation((_manager?: any) => ({
+(THREE as any).TextureLoader = constructible((_manager?: any) => ({
     load: vi.fn(
         (
             url: string,
@@ -310,14 +319,13 @@ declare global {
 }));
 
 // CanvasTexture
-(THREE as any).CanvasTexture = vi.fn().mockImplementation((_canvas: any) => ({
+(THREE as any).CanvasTexture = constructible((_canvas: any) => ({
     dispose: vi.fn(),
 }));
 
 // Geometry and attributes
-(THREE as any).BufferAttribute = vi
-    .fn()
-    .mockImplementation((array: Float32Array | number[], itemSize: number) => {
+(THREE as any).BufferAttribute = constructible(
+    (array: Float32Array | number[], itemSize: number) => {
         const arr =
             array instanceof Float32Array ? array : new Float32Array(array);
         return {
@@ -328,9 +336,10 @@ declare global {
             },
             needsUpdate: false,
         };
-    });
+    },
+);
 
-(THREE as any).BufferGeometry = vi.fn().mockImplementation(() => {
+(THREE as any).BufferGeometry = constructible(() => {
     const attributes: Record<string, any> = {};
     return {
         setAttribute: vi.fn((name: string, attr: any) => {
@@ -349,9 +358,8 @@ declare global {
     };
 });
 
-(THREE as any).SphereGeometry = vi
-    .fn()
-    .mockImplementation((_r?: number, _w?: number, _h?: number) => {
+(THREE as any).SphereGeometry = constructible(
+    (_r?: number, _w?: number, _h?: number) => {
         const geometry = {
             dispose: vi.fn(),
             getAttribute: vi.fn((name: string) => {
@@ -375,42 +383,38 @@ declare global {
             (THREE as any).SphereGeometry.prototype,
         );
         return geometry;
-    });
+    },
+);
 
-(THREE as any).RingGeometry = vi
-    .fn()
-    .mockImplementation(
-        (_inner?: number, _outer?: number, _theta?: number, _seg?: number) => ({
+(THREE as any).RingGeometry = constructible(
+    (_inner?: number, _outer?: number, _theta?: number, _seg?: number) => ({
+        dispose: vi.fn(),
+    }),
+);
+
+(THREE as any).PlaneGeometry = constructible(
+    (_w?: number, _h?: number, _ws?: number, _hs?: number) => {
+        const attributes: Record<string, any> = {
+            position: {
+                array: new Float32Array(9),
+                count: 3,
+                getX: vi.fn((_i: number) => 0),
+                getY: vi.fn((_i: number) => 0),
+                setZ: vi.fn(),
+                needsUpdate: false,
+            },
+        };
+        return {
             dispose: vi.fn(),
-        }),
-    );
+            attributes,
+            getAttribute: vi.fn((name: string) => attributes[name] ?? null),
+            computeVertexNormals: vi.fn(),
+        };
+    },
+);
 
-(THREE as any).PlaneGeometry = vi
-    .fn()
-    .mockImplementation(
-        (_w?: number, _h?: number, _ws?: number, _hs?: number) => {
-            const attributes: Record<string, any> = {
-                position: {
-                    array: new Float32Array(9),
-                    count: 3,
-                    getX: vi.fn((_i: number) => 0),
-                    getY: vi.fn((_i: number) => 0),
-                    setZ: vi.fn(),
-                    needsUpdate: false,
-                },
-            };
-            return {
-                dispose: vi.fn(),
-                attributes,
-                getAttribute: vi.fn((name: string) => attributes[name] ?? null),
-                computeVertexNormals: vi.fn(),
-            };
-        },
-    );
-
-(THREE as any).Float32BufferAttribute = vi
-    .fn()
-    .mockImplementation((array: Float32Array | number[], itemSize: number) => {
+(THREE as any).Float32BufferAttribute = constructible(
+    (array: Float32Array | number[], itemSize: number) => {
         const arr =
             array instanceof Float32Array ? array : new Float32Array(array);
         return {
@@ -421,7 +425,8 @@ declare global {
             },
             needsUpdate: false,
         };
-    });
+    },
+);
 
 // Materials
 const makeStdMaterial = () => ({
@@ -441,30 +446,28 @@ const makeStdMaterial = () => ({
     metalness: 0.1,
 });
 
-(THREE as any).MeshStandardMaterial = vi
-    .fn()
-    .mockImplementation((_cfg?: any) => {
-        const material = {
-            ...makeStdMaterial(),
-            ...(_cfg ?? {}),
-        };
-        // If emissive is provided in config, use a proper Color mock
-        if (_cfg?.emissive) {
-            material.emissive = new (THREE as any).Color(_cfg.emissive);
-        }
-        // Make it an instance of both Material and MeshStandardMaterial for instanceof checks
-        Object.setPrototypeOf(
-            material,
-            (THREE as any).MeshStandardMaterial.prototype,
-        );
-        Object.setPrototypeOf(
-            Object.getPrototypeOf(material),
-            (THREE as any).Material.prototype,
-        );
-        return material;
-    });
+(THREE as any).MeshStandardMaterial = constructible((_cfg?: any) => {
+    const material = {
+        ...makeStdMaterial(),
+        ...(_cfg ?? {}),
+    };
+    // If emissive is provided in config, use a proper Color mock
+    if (_cfg?.emissive) {
+        material.emissive = new (THREE as any).Color(_cfg.emissive);
+    }
+    // Make it an instance of both Material and MeshStandardMaterial for instanceof checks
+    Object.setPrototypeOf(
+        material,
+        (THREE as any).MeshStandardMaterial.prototype,
+    );
+    Object.setPrototypeOf(
+        Object.getPrototypeOf(material),
+        (THREE as any).Material.prototype,
+    );
+    return material;
+});
 
-(THREE as any).MeshBasicMaterial = vi.fn().mockImplementation((_cfg?: any) => {
+(THREE as any).MeshBasicMaterial = constructible((_cfg?: any) => {
     const material = {
         ...makeStdMaterial(),
         ...(_cfg ?? {}),
@@ -478,7 +481,7 @@ const makeStdMaterial = () => ({
     return material;
 });
 
-(THREE as any).MeshPhongMaterial = vi.fn().mockImplementation((_cfg?: any) => {
+(THREE as any).MeshPhongMaterial = constructible((_cfg?: any) => {
     const material = {
         ...makeStdMaterial(),
         ...(_cfg ?? {}),
@@ -518,11 +521,9 @@ class MockMesh extends (THREE as any).Mesh {
     }
 }
 
-(THREE as any).Mesh = vi
-    .fn()
-    .mockImplementation((geometry?: any, material?: any) => {
-        return new MockMesh(geometry, material);
-    });
+(THREE as any).Mesh = constructible((geometry?: any, material?: any) => {
+    return new MockMesh(geometry, material);
+});
 
 class MockGroup extends (THREE as any).Group {
     constructor() {
@@ -586,34 +587,30 @@ class MockGroup extends (THREE as any).Group {
     }
 }
 
-(THREE as any).Group = vi.fn().mockImplementation(() => {
+(THREE as any).Group = constructible(() => {
     return new MockGroup();
 });
 
 // Lights
-(THREE as any).PointLight = vi
-    .fn()
-    .mockImplementation((_c?: any, _i?: number, _d?: number) => ({
+(THREE as any).PointLight = constructible(
+    (_c?: any, _i?: number, _d?: number) => ({
         position: enhanceVector3({ x: 0, y: 0, z: 0 }),
         castShadow: false,
-    }));
-(THREE as any).DirectionalLight = vi
-    .fn()
-    .mockImplementation((_c?: any, _i?: number) => ({
-        position: enhanceVector3({ x: 0, y: 0, z: 0 }),
-        castShadow: false,
-        intensity: _i ?? 1,
-        dispose: vi.fn(),
-    }));
-(THREE as any).AmbientLight = vi
-    .fn()
-    .mockImplementation((_c?: any, i?: number) => ({
-        intensity: i ?? 1,
-        dispose: vi.fn(),
-    }));
+    }),
+);
+(THREE as any).DirectionalLight = constructible((_c?: any, _i?: number) => ({
+    position: enhanceVector3({ x: 0, y: 0, z: 0 }),
+    castShadow: false,
+    intensity: _i ?? 1,
+    dispose: vi.fn(),
+}));
+(THREE as any).AmbientLight = constructible((_c?: any, i?: number) => ({
+    intensity: i ?? 1,
+    dispose: vi.fn(),
+}));
 
 // Scene with userData and background support
-(THREE as any).Scene = vi.fn().mockImplementation(() => {
+(THREE as any).Scene = constructible(() => {
     const scene: any = {
         add: vi.fn((obj: any) => {
             scene.children.push(obj);
@@ -657,53 +654,49 @@ class MockGroup extends (THREE as any).Group {
 });
 
 // Camera
-(THREE as any).PerspectiveCamera = vi
-    .fn()
-    .mockImplementation(
-        (_fov?: number, aspect?: number, _near?: number, _far?: number) => ({
-            position: enhanceVector3({ x: 0, y: 0, z: 0 }),
-            aspect: aspect ?? 1,
-            fov: _fov ?? 75,
-            near: _near ?? 0.1,
-            far: _far ?? 1000,
-            up: enhanceVector3({ x: 0, y: 1, z: 0 }),
-            updateProjectionMatrix: vi.fn(),
-            lookAt: vi.fn(),
-            getWorldDirection: vi.fn((target: any) => {
-                // Default forward matches _getCameraForward() at rotation (0,0): +Z axis
-                target.x = 0;
-                target.y = 0;
-                target.z = 1;
-                return target;
-            }),
+(THREE as any).PerspectiveCamera = constructible(
+    (_fov?: number, aspect?: number, _near?: number, _far?: number) => ({
+        position: enhanceVector3({ x: 0, y: 0, z: 0 }),
+        aspect: aspect ?? 1,
+        fov: _fov ?? 75,
+        near: _near ?? 0.1,
+        far: _far ?? 1000,
+        up: enhanceVector3({ x: 0, y: 1, z: 0 }),
+        updateProjectionMatrix: vi.fn(),
+        lookAt: vi.fn(),
+        getWorldDirection: vi.fn((target: any) => {
+            // Default forward matches _getCameraForward() at rotation (0,0): +Z axis
+            target.x = 0;
+            target.y = 0;
+            target.z = 1;
+            return target;
         }),
-    );
+    }),
+);
 
-(THREE as any).OrthographicCamera = vi
-    .fn()
-    .mockImplementation(
-        (
-            left?: number,
-            right?: number,
-            top?: number,
-            bottom?: number,
-            near?: number,
-            far?: number,
-        ) => ({
-            position: enhanceVector3({ x: 0, y: 0, z: 0 }),
-            left: left ?? -1,
-            right: right ?? 1,
-            top: top ?? 1,
-            bottom: bottom ?? -1,
-            near: near ?? 0.1,
-            far: far ?? 1000,
-            updateProjectionMatrix: vi.fn(),
-            lookAt: vi.fn(),
-        }),
-    );
+(THREE as any).OrthographicCamera = constructible(
+    (
+        left?: number,
+        right?: number,
+        top?: number,
+        bottom?: number,
+        near?: number,
+        far?: number,
+    ) => ({
+        position: enhanceVector3({ x: 0, y: 0, z: 0 }),
+        left: left ?? -1,
+        right: right ?? 1,
+        top: top ?? 1,
+        bottom: bottom ?? -1,
+        near: near ?? 0.1,
+        far: far ?? 1000,
+        updateProjectionMatrix: vi.fn(),
+        lookAt: vi.fn(),
+    }),
+);
 
 // Renderer with capabilities and info
-(THREE as any).WebGLRenderer = vi.fn().mockImplementation((_opts?: any) => {
+(THREE as any).WebGLRenderer = constructible((_opts?: any) => {
     const domElement = document.createElement("canvas");
     const renderer = {
         setSize: vi.fn(),
@@ -728,7 +721,7 @@ class MockGroup extends (THREE as any).Group {
 });
 
 // LOD
-(THREE as any).LOD = vi.fn().mockImplementation(() => {
+(THREE as any).LOD = constructible(() => {
     const levels: any[] = [];
     return {
         addLevel: vi.fn((mesh: any, distance: number) =>
@@ -743,7 +736,7 @@ class MockGroup extends (THREE as any).Group {
 });
 
 // Points and materials
-(THREE as any).PointsMaterial = vi.fn().mockImplementation((_cfg?: any) => ({
+(THREE as any).PointsMaterial = constructible((_cfg?: any) => ({
     size: _cfg?.size ?? 1,
     sizeAttenuation: _cfg?.sizeAttenuation ?? true,
     vertexColors: _cfg?.vertexColors ?? false,
@@ -752,18 +745,16 @@ class MockGroup extends (THREE as any).Group {
     blending: _cfg?.blending ?? "NormalBlending",
     dispose: vi.fn(),
 }));
-(THREE as any).Points = vi
-    .fn()
-    .mockImplementation((geometry?: any, material?: any) => ({
-        geometry,
-        material,
-        rotation: { x: 0, y: 0 },
-        castShadow: false,
-        receiveShadow: false,
-    }));
+(THREE as any).Points = constructible((geometry?: any, material?: any) => ({
+    geometry,
+    material,
+    rotation: { x: 0, y: 0 },
+    castShadow: false,
+    receiveShadow: false,
+}));
 
 // Line materials and objects
-(THREE as any).LineBasicMaterial = vi.fn().mockImplementation((_cfg?: any) => ({
+(THREE as any).LineBasicMaterial = constructible((_cfg?: any) => ({
     color: _cfg?.color ?? 0xffffff,
     transparent: _cfg?.transparent ?? false,
     opacity: _cfg?.opacity ?? 1,
@@ -786,12 +777,10 @@ class MockLineSegments {
         Object.setPrototypeOf(this, (THREE as any).LineSegments.prototype);
     }
 }
-(THREE as any).LineSegments = vi
-    .fn()
-    .mockImplementation(
-        (geometry?: any, material?: any) =>
-            new MockLineSegments(geometry, material),
-    );
+(THREE as any).LineSegments = constructible(
+    (geometry?: any, material?: any) =>
+        new MockLineSegments(geometry, material),
+);
 
 class MockLineLoop {
     geometry: any;
@@ -807,12 +796,9 @@ class MockLineLoop {
         Object.setPrototypeOf(this, (THREE as any).LineLoop.prototype);
     }
 }
-(THREE as any).LineLoop = vi
-    .fn()
-    .mockImplementation(
-        (geometry?: any, material?: any) =>
-            new MockLineLoop(geometry, material),
-    );
+(THREE as any).LineLoop = constructible(
+    (geometry?: any, material?: any) => new MockLineLoop(geometry, material),
+);
 
 class MockLine {
     geometry: any;
@@ -829,14 +815,12 @@ class MockLine {
         Object.setPrototypeOf(this, (THREE as any).Line.prototype);
     }
 }
-(THREE as any).Line = vi
-    .fn()
-    .mockImplementation(
-        (geometry?: any, material?: any) => new MockLine(geometry, material),
-    );
+(THREE as any).Line = constructible(
+    (geometry?: any, material?: any) => new MockLine(geometry, material),
+);
 
 // SpriteMaterial and Sprite for labels
-(THREE as any).SpriteMaterial = vi.fn().mockImplementation((_cfg?: any) => {
+(THREE as any).SpriteMaterial = constructible((_cfg?: any) => {
     const mat = {
         map: _cfg?.map ?? null,
         transparent: _cfg?.transparent ?? false,
@@ -848,7 +832,7 @@ class MockLine {
     return mat;
 });
 
-(THREE as any).Sprite = vi.fn().mockImplementation((material?: any) => {
+(THREE as any).Sprite = constructible((material?: any) => {
     const sprite = {
         material,
         position: enhanceVector3({ x: 0, y: 0, z: 0 }),
@@ -864,7 +848,7 @@ class MockLine {
 declare global {
     var __threeRaycasterIntersects: any[] | undefined;
 }
-(THREE as any).Raycaster = vi.fn().mockImplementation(() => ({
+(THREE as any).Raycaster = constructible(() => ({
     setFromCamera: vi.fn(),
     intersectObjects: vi.fn(
         (_objs: any[]) => globalThis.__threeRaycasterIntersects ?? [],
@@ -1003,7 +987,7 @@ HTMLCanvasElement.prototype.getContext = vi.fn((type: string) => {
 // Mock browser APIs
 Object.defineProperty(window, "matchMedia", {
     writable: true,
-    value: vi.fn().mockImplementation((query) => ({
+    value: constructible((query) => ({
         matches: false,
         media: query,
         onchange: null,

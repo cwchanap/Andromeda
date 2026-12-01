@@ -340,7 +340,7 @@ describe("UniverseManager", () => {
         it("should handle switch errors gracefully", async () => {
             const consoleSpy = vi
                 .spyOn(console, "error")
-                .mockImplementation(() => {});
+                .mockImplementation(function () {});
 
             const result = await universeManager.switchToSystem("non-existent");
             expect(result).toBe(false);
@@ -439,7 +439,9 @@ describe("DefaultSystemValidator (via UniverseManager)", () => {
     });
 
     it("warns but succeeds for bodies with non-positive orbitRadius", () => {
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
 
         const result = manager.addSystem({
             id: "x",
@@ -467,7 +469,9 @@ describe("DefaultSystemValidator (via UniverseManager)", () => {
     });
 
     it("warns but succeeds when an orbit references a missing center", () => {
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
 
         const result = manager.addSystem({
             id: "x",
@@ -500,7 +504,9 @@ describe("DefaultSystemValidator (via UniverseManager)", () => {
     });
 
     it("warns but succeeds for invalid orbital element values", () => {
-        const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const warnSpy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
 
         const result = manager.addSystem({
             id: "x",
@@ -625,7 +631,9 @@ describe("SimpleEventBus (via UniverseManager.getEventBus)", () => {
 
 describe("PluginLoggerImpl", () => {
     it("debug logs with plugin prefix", () => {
-        const spy = vi.spyOn(console, "debug").mockImplementation(() => {});
+        const spy = vi
+            .spyOn(console, "debug")
+            .mockImplementation(function () {});
         const logger = new PluginLoggerImpl("test-plugin");
         logger.debug("hello", { a: 1 });
         expect(spy).toHaveBeenCalledWith("[test-plugin] hello", { a: 1 });
@@ -633,7 +641,9 @@ describe("PluginLoggerImpl", () => {
     });
 
     it("info logs with plugin prefix", () => {
-        const spy = vi.spyOn(console, "info").mockImplementation(() => {});
+        const spy = vi
+            .spyOn(console, "info")
+            .mockImplementation(function () {});
         const logger = new PluginLoggerImpl("test-plugin");
         logger.info("info message");
         expect(spy).toHaveBeenCalledWith(
@@ -644,7 +654,9 @@ describe("PluginLoggerImpl", () => {
     });
 
     it("warn logs with plugin prefix", () => {
-        const spy = vi.spyOn(console, "warn").mockImplementation(() => {});
+        const spy = vi
+            .spyOn(console, "warn")
+            .mockImplementation(function () {});
         const logger = new PluginLoggerImpl("test-plugin");
         logger.warn("warning");
         expect(spy).toHaveBeenCalledWith("[test-plugin] warning", undefined);
@@ -652,7 +664,9 @@ describe("PluginLoggerImpl", () => {
     });
 
     it("error logs with plugin prefix", () => {
-        const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+        const spy = vi
+            .spyOn(console, "error")
+            .mockImplementation(function () {});
         const logger = new PluginLoggerImpl("test-plugin");
         const err = new Error("oops");
         logger.error("error message", err);
@@ -753,7 +767,7 @@ describe("PluginStorageImpl", () => {
     });
 
     it("set() silently handles localStorage.setItem throwing (QuotaExceeded)", async () => {
-        vi.mocked(localStorage.setItem).mockImplementationOnce(() => {
+        vi.mocked(localStorage.setItem).mockImplementationOnce(function () {
             throw new Error("QuotaExceededError");
         });
         const storage = new PluginStorageImpl("my-plugin");

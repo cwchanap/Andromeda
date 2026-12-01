@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { constructible } from "@/test/mockUtils";
 import { render, screen, fireEvent, waitFor } from "@testing-library/svelte";
 import GalaxyWrapper from "@/components/GalaxyWrapper.svelte";
 import { GalaxyRenderer } from "@/lib/galaxy";
@@ -28,7 +29,7 @@ vi.mock("@/lib/constellation/observerRouteState", async () => {
 // Mock heavy dependencies – capture events so onSystemLoad can be triggered
 vi.mock("@/lib/galaxy", () => {
     const mockRenderer = {
-        initialize: vi.fn().mockImplementation(async () => {
+        initialize: constructible(async () => {
             await Promise.resolve(); // yield so synchronous tests still see loading state
             galaxyHarness.capturedEvents?.onSystemLoad?.();
         }),
@@ -46,18 +47,12 @@ vi.mock("@/lib/galaxy", () => {
     };
 
     return {
-        GalaxyRenderer: vi
-            .fn()
-            .mockImplementation(
-                (
-                    _container: HTMLElement,
-                    _config: unknown,
-                    events: unknown,
-                ) => {
-                    galaxyHarness.capturedEvents = events;
-                    return mockRenderer;
-                },
-            ),
+        GalaxyRenderer: constructible(
+            (_container: HTMLElement, _config: unknown, events: unknown) => {
+                galaxyHarness.capturedEvents = events;
+                return mockRenderer;
+            },
+        ),
         localGalaxyData: {
             starSystems: galaxyHarness.starSystems,
             metadata: { name: "Test Galaxy" },
@@ -176,7 +171,7 @@ describe("GalaxyWrapper – event callbacks", () => {
 
     function makeRendererMock(overrideInitialize: () => Promise<void>) {
         return {
-            initialize: vi.fn().mockImplementation(overrideInitialize),
+            initialize: constructible(overrideInitialize),
             dispose: vi.fn(),
             onResize: vi.fn(),
             focusOnStarSystem: vi.fn(),
@@ -193,7 +188,11 @@ describe("GalaxyWrapper – event callbacks", () => {
 
     it("shows error overlay when onError event fires", async () => {
         (GalaxyRenderer as ReturnType<typeof vi.fn>).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
+            function (
+                _container: HTMLElement,
+                _config: unknown,
+                events: unknown,
+            ) {
                 const evts = events as any;
                 return makeRendererMock(async () => {
                     await Promise.resolve();
@@ -210,7 +209,11 @@ describe("GalaxyWrapper – event callbacks", () => {
 
     it("does not call onClose when onError fires (no crash)", async () => {
         (GalaxyRenderer as ReturnType<typeof vi.fn>).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
+            function (
+                _container: HTMLElement,
+                _config: unknown,
+                events: unknown,
+            ) {
                 const evts = events as any;
                 return makeRendererMock(async () => {
                     await Promise.resolve();
@@ -241,7 +244,11 @@ describe("GalaxyWrapper – event callbacks", () => {
         };
 
         (GalaxyRenderer as ReturnType<typeof vi.fn>).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
+            function (
+                _container: HTMLElement,
+                _config: unknown,
+                events: unknown,
+            ) {
                 const evts = events as any;
                 return makeRendererMock(async () => {
                     await Promise.resolve();
@@ -277,7 +284,11 @@ describe("GalaxyWrapper – event callbacks", () => {
         };
 
         (GalaxyRenderer as ReturnType<typeof vi.fn>).mockImplementationOnce(
-            (_container: HTMLElement, _config: unknown, events: unknown) => {
+            function (
+                _container: HTMLElement,
+                _config: unknown,
+                events: unknown,
+            ) {
                 const evts = events as any;
                 return makeRendererMock(async () => {
                     await Promise.resolve();
@@ -321,7 +332,7 @@ describe("GalaxyWrapper – reduced-motion & dialog a11y", () => {
 
     function makeRendererMock() {
         return {
-            initialize: vi.fn().mockImplementation(async () => {
+            initialize: constructible(async () => {
                 await Promise.resolve();
                 capturedEvents?.onSystemLoad?.();
             }),
@@ -345,7 +356,7 @@ describe("GalaxyWrapper – reduced-motion & dialog a11y", () => {
         matchMediaSpy = installDefaultMatchMedia({ matches: true });
 
         (GalaxyRenderer as ReturnType<typeof vi.fn>).mockImplementationOnce(
-            (_c: HTMLElement, _cfg: unknown, events: unknown) => {
+            function (_c: HTMLElement, _cfg: unknown, events: unknown) {
                 capturedEvents = events;
                 return makeRendererMock();
             },
@@ -378,7 +389,7 @@ describe("GalaxyWrapper – reduced-motion & dialog a11y", () => {
         matchMediaSpy = vi.spyOn(window, "matchMedia").mockReturnValue(mql);
 
         (GalaxyRenderer as ReturnType<typeof vi.fn>).mockImplementationOnce(
-            (_c: HTMLElement, _cfg: unknown, events: unknown) => {
+            function (_c: HTMLElement, _cfg: unknown, events: unknown) {
                 capturedEvents = events;
                 return makeRendererMock();
             },
@@ -426,7 +437,7 @@ describe("GalaxyWrapper – reduced-motion & dialog a11y", () => {
         };
 
         (GalaxyRenderer as ReturnType<typeof vi.fn>).mockImplementationOnce(
-            (_c: HTMLElement, _cfg: unknown, events: unknown) => {
+            function (_c: HTMLElement, _cfg: unknown, events: unknown) {
                 capturedEvents = events;
                 return makeRendererMock();
             },
