@@ -3357,7 +3357,7 @@ describe("ConstellationRenderer", () => {
 
             expect(renderer.focusStarById("target", 900)).toBe(true);
             expect(tweenSpy).toHaveBeenCalledWith(
-                expect.closeTo(pitch),
+                expect.closeTo(pitch, 12),
                 yaw,
                 900,
             );
