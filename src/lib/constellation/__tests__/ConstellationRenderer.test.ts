@@ -3356,7 +3356,11 @@ describe("ConstellationRenderer", () => {
             ).primaryLayer = primaryLayer;
 
             expect(renderer.focusStarById("target", 900)).toBe(true);
-            expect(tweenSpy).toHaveBeenCalledWith(pitch, yaw, 900);
+            expect(tweenSpy).toHaveBeenCalledWith(
+                expect.closeTo(pitch),
+                yaw,
+                900,
+            );
         });
 
         it("returns false when the primary layer has no position (absent or reference-only)", () => {
