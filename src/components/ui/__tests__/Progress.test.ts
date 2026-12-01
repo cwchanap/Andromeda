@@ -37,7 +37,8 @@ describe("Progress", () => {
             const { container } = render(Progress, { props: { value: 100 } });
             const inner = container.querySelector("[style]") as HTMLElement;
             expect(inner).not.toBeNull();
-            expect(inner.getAttribute("style")).toContain("translateX(-0%)");
+            // jsdom 30 serializes -0% as 0% per the CSSOM spec
+            expect(inner.getAttribute("style")).toContain("translateX(0%)");
         });
 
         it("should render at 0% when value is 0", () => {
