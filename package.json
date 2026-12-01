@@ -67,7 +67,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "happy-dom": "^18.0.1",
     "husky": "^9.1.7",
-    "jsdom": "^26.1.0",
+    "jsdom": "^31.0.1",
     "lint-staged": "^16.1.2",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^0.14.1",
